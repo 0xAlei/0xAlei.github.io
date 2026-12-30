@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>血压记录本 · 阿磊遥遥领先</title>
+<meta name="description" content="手动记录血压：大字录入、趋势图、近7天平均、复诊报告导出。数据只存在你自己的浏览器里。">
+<style>
+:root{--ink:#1f2430;--muted:#5b6472;--bg:#fffaf5;--card:#fff;--line:#f0e2d8;--violet:#6d28d9;--pink:#db2777;--green:#059669;--amber:#d97706;--red:#dc2626;--radius:18px;--shadow:0 10px 30px rgba(109,40,217,.10)}
+*{box-sizing:border-box}
+body{margin:0;font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.65;font-size:17px}
+a{color:var(--violet);text-decoration:none}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px}
+nav{position:sticky;top:0;z-index:10;background:rgba(255,250,245,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;max-width:1020px}
+.logo{font-weight:800;font-size:18px;color:var(--ink)}
+.logo span{background:linear-gradient(90deg,var(--violet),var(--pink),#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent}
+nav .links a{margin-left:16px;color:var(--muted);font-size:14.5px;font-weight:600}
+.hero{color:#fff;text-align:center;padding:48px 20px 40px;background:radial-gradient(600px 300px at 85% 0%,rgba(253,230,138,.45),transparent 60%),linear-gradient(120deg,#1e1b4b,#6d28d9 45%,#db2777 78%,#f59e0b)}
+.hero h1{margin:0;font-size:clamp(30px,6vw,44px);letter-spacing:2px}
+.hero p{margin:12px auto 0;opacity:.95;max-width:600px;font-size:16px}
+section{padding:36px 0 4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);margin-bottom:18px}
+h2{margin:0 0 16px;font-size:23px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media(max-width:560px){.row3{grid-template-columns:1fr 1fr 1fr;gap:8px}}
+label{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
+input,select{width:100%;padding:14px;border:1.5px solid var(--line);border-radius:14px;font:inherit;font-size:22px;font-weight:700;text-align:center;background:#fffdfb;color:var(--ink)}
+input.small{font-size:16px;font-weight:400;text-align:left;padding:12px}
+input:focus{outline:2px solid #e9d5ff;border-color:var(--violet)}
+.unit{font-size:13px;color:var(--muted);font-weight:400}
+.btn{display:block;width:100%;background:linear-gradient(90deg,var(--violet),var(--pink));color:#fff;border:0;border-radius:999px;padding:16px;font-weight:800;cursor:pointer;font-size:19px;margin-top:18px}
+.btn.plain{background:#fff;color:var(--violet);border:1.5px solid #e9d5ff;font-size:16px;padding:12px}
+.btn:active{transform:scale(.98)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:center}
+.stats b{font-size:26px;display:block}
+.stats span{color:var(--muted);font-size:13.5px}
+canvas{width:100%;height:220px;display:block}
+.rec{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 4px;border-bottom:1px solid var(--line)}
+.rec:last-child{border-bottom:0}
+.rec .val{font-size:21px;font-weight:800}
+.rec .meta{color:var(--muted);font-size:13.5px}
+.tag{flex:none;font-size:13px;font-weight:700;padding:4px 12px;border-radius:999px}
+.tag.ok{background:#ecfdf5;color:var(--green)} .tag.warn{background:#fffbeb;color:var(--amber)} .tag.high{background:#fef2f2;color:var(--red)}
+.del{flex:none;background:none;border:0;color:#c4b5fd;font-size:18px;cursor:pointer;padding:6px}
+.empty{color:var(--muted);text-align:center;padding:22px 0}
+.note{color:var(--muted);font-size:13.5px}
+footer{margin-top:48px;padding:30px 20px 42px;text-align:center;color:var(--muted);font-size:13.5px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="index.html">阿磊<span>遥遥领先</span></a>
+  <div class="links"><a href="tools.html">在线工具</a><a href="index.html#products">产品</a><a href="index.html#about">关于</a></div>
+</div></nav>
+
+<header class="hero">
+  <h1>🩺 血压记录本</h1>
+  <p>量完血压，手动输进来就行。大字、简单、不用注册，数据只存在你自己的手机浏览器里。</p>
+</header>
+
+<main class="wrap">
+<section>
+  <div class="card">
+    <h2>记一次血压</h2>
+    <div class="row3">
+      <div><label>高压 <span class="unit">mmHg</span></label><input id="sys" type="number" inputmode="numeric" placeholder="120"></div>
+      <div><label>低压 <span class="unit">mmHg</span></label><input id="dia" type="number" inputmode="numeric" placeholder="80"></div>
+      <div><label>心率 <span class="unit">次/分</span></label><input id="pulse" type="number" inputmode="numeric" placeholder="72"></div>
+    </div>
+    <div style="margin-top:14px"><label>备注（可选）</label><input id="note" class="small" placeholder="比如：晨起空腹 / 服药后 / 头晕"></div>
+    <button class="btn" id="save">保存记录</button>
+    <p class="note" id="msg" style="text-align:center;margin:12px 0 0"></p>
+  </div>
+
+  <div class="card">
+    <h2>近 7 天平均</h2>
+    <div class="stats">
+      <div><b id="avgSys">—</b><span>高压平均</span></div>
+      <div><b id="avgDia">—</b><span>低压平均</span></div>
+      <div><b id="count7">0</b><span>记录次数</span></div>
+    </div>
+    <canvas id="chart" width="680" height="220" style="margin-top:16px"></canvas>
+    <p class="note">紫线高压、粉线低压，虚线为 140/90 参考线。颜色提示仅供记录参考，不能替代医生判断。</p>
+  </div>
+
+  <div class="card">
+    <h2>历史记录</h2>
+    <div id="list"><div class="empty">还没有记录，量完血压在上面输进来吧。</div></div>
+    <button class="btn plain" id="exportBtn">复制复诊报告（发给医生/家人）</button>
+    <button class="btn plain" id="csvBtn">下载 CSV 表格</button>
+  </div>
+</section>
+</main>
+
+<footer>
+  阿磊遥遥领先 · 血压记录本 — 仅供个人记录参考，不提供诊断和用药建议<br>
+  <span>© 2026 0xAlei · <a href="tools.html">更多在线工具</a></span>
+</footer>
+
+<script>
+var KEY='alei-bp-records';
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||[];}catch(e){return[];}}
+function store(r){localStorage.setItem(KEY,JSON.stringify(r));}
+function tagOf(sys,dia){
+  if(sys>=140||dia>=90)return['偏高','high'];
+  if(sys>=130||dia>=85)return['正常高值','warn'];
+  if(sys<90||dia<60)return['偏低','warn'];
+  return['正常范围','ok'];
+}
+function fmt(t){var d=new Date(t);return (d.getMonth()+1)+'月'+d.getDate()+'日 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+function render(){
+  var r=load().sort(function(a,b){return b.t-a.t;});
+  var list=document.getElementById('list');
+  if(!r.length){list.innerHTML='<div class="empty">还没有记录，量完血压在上面输进来吧。</div>';}
+  else{
+    list.innerHTML=r.map(function(x,i){
+      var tg=tagOf(x.sys,x.dia);
+      return '<div class="rec"><div><div class="val">'+x.sys+' / '+x.dia+(x.pulse?' <span style="font-size:15px;color:var(--muted)">心率 '+x.pulse+'</span>':'')+'</div>'+
+      '<div class="meta">'+fmt(x.t)+(x.note?' · '+x.note.replace(/</g,'&lt;'):'')+'</div></div>'+
+      '<span class="tag '+tg[1]+'">'+tg[0]+'</span>'+
+      '<button class="del" data-t="'+x.t+'" title="删除">✕</button></div>';
+    }).join('');
+    list.querySelectorAll('.del').forEach(function(b){
+      b.addEventListener('click',function(){
+        store(load().filter(function(x){return String(x.t)!==b.getAttribute('data-t');}));render();
+      });
+    });
+  }
+  var week=r.filter(function(x){return Date.now()-x.t<7*864e5;});
+  document.getElementById('count7').textContent=week.length;
+  document.getElementById('avgSys').textContent=week.length?Math.round(week.reduce(function(s,x){return s+x.sys;},0)/week.length):'—';
+  document.getElementById('avgDia').textContent=week.length?Math.round(week.reduce(function(s,x){return s+x.dia;},0)/week.length):'—';
+  drawChart(r.slice().sort(function(a,b){return a.t-b.t;}).slice(-14));
+}
+function drawChart(data){
+  var c=document.getElementById('chart'),ctx=c.getContext('2d');
+  var W=c.width,H=c.height,pad=34;ctx.clearRect(0,0,W,H);
+  var min=50,max=180;
+  function y(v){return H-pad-(v-min)/(max-min)*(H-pad*2);}
+  ctx.strokeStyle='#e5e7eb';ctx.setLineDash([5,5]);ctx.lineWidth=1;
+  [140,90].forEach(function(v){ctx.beginPath();ctx.moveTo(pad,y(v));ctx.lineTo(W-pad,y(v));ctx.stroke();
+    ctx.fillStyle='#9ca3af';ctx.font='12px sans-serif';ctx.fillText(v,6,y(v)+4);});
+  ctx.setLineDash([]);
+  if(data.length<2){ctx.fillStyle='#9ca3af';ctx.font='15px sans-serif';ctx.textAlign='center';
+    ctx.fillText('记录两次以上，这里会显示趋势图',W/2,H/2);return;}
+  function line(key,color){
+    ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.beginPath();
+    data.forEach(function(x,i){
+      var px=pad+i*(W-pad*2)/(data.length-1);
+      i?ctx.lineTo(px,y(x[key])):ctx.moveTo(px,y(x[key]));
+    });ctx.stroke();
+    ctx.fillStyle=color;
+    data.forEach(function(x,i){
+      var px=pad+i*(W-pad*2)/(data.length-1);
+      ctx.beginPath();ctx.arc(px,y(x[key]),3.5,0,7);ctx.fill();
+    });
+  }
+  line('sys','#6d28d9');line('dia','#db2777');
+}
+document.getElementById('save').addEventListener('click',function(){
+  var sys=+document.getElementById('sys').value,dia=+document.getElementById('dia').value;
+  var pulse=+document.getElementById('pulse').value||null;
+  var note=document.getElementById('note').value.trim();
+  var msg=document.getElementById('msg');
+  if(!sys||!dia){msg.textContent='请先填高压和低压';return;}
+  if(sys<60||sys>260||dia<30||dia>160||sys<=dia){msg.textContent='数值好像不对，检查一下：高压应大于低压';return;}
+  var r=load();r.push({t:Date.now(),sys:sys,dia:dia,pulse:pulse,note:note});store(r);
+  document.getElementById('sys').value='';document.getElementById('dia').value='';
+  document.getElementById('pulse').value='';document.getElementById('note').value='';
+  msg.textContent='已保存 ✓ '+sys+' / '+dia;render();
+});
+function reportText(){
+  var r=load().sort(function(a,b){return a.t-b.t;});
+  if(!r.length)return '';
+  var week=r.filter(function(x){return Date.now()-x.t<7*864e5;});
+  var head='【血压记录】共 '+r.length+' 次';
+  if(week.length)head+='，近7天平均 '+
+    Math.round(week.reduce(function(s,x){return s+x.sys;},0)/week.length)+' / '+
+    Math.round(week.reduce(function(s,x){return s+x.dia;},0)/week.length)+' mmHg';
+  return head+'\n'+r.map(function(x){
+    return fmt(x.t)+'  '+x.sys+'/'+x.dia+(x.pulse?'  心率'+x.pulse:'')+(x.note?'  '+x.note:'');
+  }).join('\n');
+}
+document.getElementById('exportBtn').addEventListener('click',function(){
+  var t=reportText(),btn=this;
+  if(!t){btn.textContent='还没有记录';setTimeout(function(){btn.textContent='复制复诊报告（发给医生/家人）';},1600);return;}
+  function done(){btn.textContent='已复制 ✓ 粘贴到微信就能发';setTimeout(function(){btn.textContent='复制复诊报告（发给医生/家人）';},2000);}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done);}
+  else{var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();done();}
+});
+document.getElementById('csvBtn').addEventListener('click',function(){
+  var r=load().sort(function(a,b){return a.t-b.t;});
+  if(!r.length)return;
+  var csv='﻿时间,高压,低压,心率,备注\n'+r.map(function(x){
+    return new Date(x.t).toLocaleString('zh-CN')+','+x.sys+','+x.dia+','+(x.pulse||'')+',"'+(x.note||'').replace(/"/g,'""')+'"';
+  }).join('\n');
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download='血压记录.csv';a.click();URL.revokeObjectURL(a.href);
+});
+render();
+</script>
+</body>
+</html>
