@@ -61,6 +61,10 @@ footer{margin-top:56px;padding:32px 20px 42px;text-align:center;color:var(--mute
       <option value="weekly">工作流水账 → 周报</option>
       <option value="summary">工作记录 → 年终总结</option>
       <option value="polish">改稿去空话</option>
+      <option value="ppt">主题 → PPT 大纲讲稿</option>
+      <option value="table">表格数据 → 结论汇报</option>
+      <option value="topic">选题 → 文章大纲</option>
+      <option value="debug">报错信息 → 排查步骤</option>
     </select>
     <label for="material">把你的素材粘贴进来</label>
     <textarea id="material" placeholder="比如会议转写全文、这周干了什么的流水账、要改的原文……"></textarea>
@@ -69,6 +73,26 @@ footer{margin-top:56px;padding:32px 20px 42px;text-align:center;color:var(--mute
     <button class="btn" id="gen">生成提示词</button>
     <button class="btn plain" id="copyGen" style="display:none">复制提示词</button>
     <div class="out" id="genOut"></div>
+  </div>
+</section>
+
+<section>
+  <div class="kicker">WEEKLY REPORT</div>
+  <h2>周报生成器</h2>
+  <p class="lead">流水账填进去，一键排成能交的周报。想再润色一版，复制「AI 润色提示词」发给任意 AI。</p>
+  <div class="card">
+    <label for="wDone">本周完成（一行一条）</label>
+    <textarea id="wDone" placeholder="比如：上线了个人网站&#10;写完跨年篇公众号文章"></textarea>
+    <label for="wDoing">进行中（一行一条）</label>
+    <textarea id="wDoing" placeholder="比如：工作流包上架准备"></textarea>
+    <label for="wNext">下周计划（一行一条）</label>
+    <textarea id="wNext" placeholder="比如：发布跨年篇，同步到网站"></textarea>
+    <label for="wHelp">需要支持（可选）</label>
+    <input id="wHelp" placeholder="比如：需要确认产品定价">
+    <button class="btn" id="wGen">生成周报</button>
+    <button class="btn plain" id="wCopy" style="display:none">复制周报</button>
+    <button class="btn plain" id="wPrompt" style="display:none">复制 AI 润色提示词</button>
+    <div class="out" id="wOut"></div>
   </div>
 </section>
 
@@ -99,7 +123,11 @@ var TEMPLATES={
 meeting:"你是一名严谨的会议助理。下面是一段会议记录，请整理成待办清单：\n1. 只提取明确达成一致的行动项，未定的单独列在「待确认」里；\n2. 每条待办包含：事项、负责人、截止时间（没提的写「未定」）；\n3. 用表格输出，最后附一段 100 字以内的会议结论。",
 weekly:"你是一名帮我写周报的助手。下面是我这周的工作流水账，请整理成周报：\n1. 按「本周完成 / 进行中 / 下周计划 / 需要支持」四部分组织；\n2. 每条写清做了什么、结果是什么，有数据的带上数据；\n3. 不要编造我没写的内容，缺失处标注「待补充」；\n4. 语言简洁，像给直属领导看的。",
 summary:"你是一名帮我写年终总结的助手。规则：只能使用我提供的工作记录里的事实和数字，没有的不要编造，缺失处标注「待补充」。\n第一步先盘点：把记录按项目归类，列出每项的成果、数据和我的具体贡献，先发给我确认，不要直接写成稿。",
-polish:"你是一名严格的编辑。下面这段文字请帮我改稿：\n1. 删掉空话、套话和重复表达，保留全部事实和数字；\n2. 长句拆短，一句只说一件事；\n3. 改完后用一句话说明你主要改了什么。"
+polish:"你是一名严格的编辑。下面这段文字请帮我改稿：\n1. 删掉空话、套话和重复表达，保留全部事实和数字；\n2. 长句拆短，一句只说一件事；\n3. 改完后用一句话说明你主要改了什么。",
+ppt:"你是一名汇报教练。我要做一份 PPT 汇报，请帮我出大纲和每页讲稿：\n1. 先给整体结构（背景—问题—方案—成果—下一步），页数控制在 10 页以内；\n2. 每页给：标题（一句话结论）、3 个要点、30 秒讲稿；\n3. 数据和案例只能用我素材里的，没有的标注「待补充」。",
+table:"你是一名数据分析师。下面是一份表格数据，请帮我变成能汇报的结论：\n1. 先给 3 条最重要的结论，每条带具体数字；\n2. 指出异常值和明显趋势，并说明可能原因；\n3. 最后给 2 条可执行的建议。不要编造数据里没有的信息。",
+topic:"你是一名公众号编辑。下面是我的选题和素材，请帮我出文章大纲：\n1. 给 3 个标题备选（具体、有数字或反差，不标题党）；\n2. 大纲按「痛点—方法—步骤—避坑—总结」组织，每部分写清要讲什么；\n3. 标出哪部分最适合放可复制的提示词或清单。",
+debug:"你是一名资深工程师。下面是我的报错信息和相关代码，请帮我排查：\n1. 先用一句话说最可能的原因；\n2. 给按可能性排序的排查步骤，每步写清看什么、怎么验证；\n3. 给出修复方案和改完后如何确认问题消失。信息不足时先列出你需要我补充什么。"
 };
 var genOut=document.getElementById('genOut'),copyGen=document.getElementById('copyGen');
 document.getElementById('gen').addEventListener('click',function(){
@@ -141,6 +169,23 @@ document.querySelectorAll('[data-op]').forEach(function(btn){
     textEl.value=OPS[btn.getAttribute('data-op')](textEl.value); updateStats();
   });
 });
+
+var wOut=document.getElementById('wOut');
+function lines(id){return document.getElementById(id).value.split('\n').map(function(x){return x.trim();}).filter(Boolean);}
+document.getElementById('wGen').addEventListener('click',function(){
+  var d=new Date(),dateStr=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  function block(title,arr){return arr.length?title+'\n'+arr.map(function(x,i){return (i+1)+'. '+x;}).join('\n')+'\n\n':'';}
+  var help=document.getElementById('wHelp').value.trim();
+  var report='【周报】'+dateStr+'\n\n'+block('一、本周完成',lines('wDone'))+block('二、进行中',lines('wDoing'))+block('三、下周计划',lines('wNext'))+(help?'四、需要支持\n'+help+'\n':'');
+  wOut.textContent=report.trim(); wOut.style.display='block';
+  document.getElementById('wCopy').style.display='inline-block';
+  document.getElementById('wPrompt').style.display='inline-block';
+});
+document.getElementById('wCopy').addEventListener('click',function(){copyText(wOut.textContent,this);});
+document.getElementById('wPrompt').addEventListener('click',function(){
+  copyText('请帮我润色下面这份周报：保留全部事实和数字，语言简洁专业，每条突出结果，不要编造新内容。\n\n'+wOut.textContent,this);
+});
+
 document.getElementById('copyText').addEventListener('click',function(){copyText(textEl.value,this);});
 </script>
 </body>
