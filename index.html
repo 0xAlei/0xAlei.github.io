@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>阿磊遥遥领先 · 阿磊的AI工具箱</title>
+<meta name="description" content="阿磊陪普通职场人把 AI 用进日常工作：免费工作流、提示词模板、AI 工具实测与避坑清单。">
+<meta property="og:title" content="阿磊遥遥领先 · 阿磊的AI工具箱">
+<meta property="og:description" content="不追热点，不堆概念。每篇解决一个真实任务：给流程、给提示词、给避坑清单。">
+<meta property="og:type" content="website">
+<style>
+:root{
+  --ink:#1f2430; --muted:#5b6472; --bg:#fffaf5; --card:#ffffff;
+  --line:#f0e2d8; --violet:#6d28d9; --pink:#db2777; --amber:#f59e0b; --green:#07c160;
+  --radius:18px; --shadow:0 10px 30px rgba(109,40,217,.10);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.65}
+a{color:var(--violet);text-decoration:none}
+.wrap{max-width:1020px;margin:0 auto;padding:0 20px}
+nav{position:sticky;top:0;z-index:10;background:rgba(255,250,245,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{font-weight:800;font-size:18px;color:var(--ink)}
+.logo span{background:linear-gradient(90deg,var(--violet),var(--pink),var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav .links a{margin-left:18px;color:var(--muted);font-size:14.5px;font-weight:600}
+nav .links a:hover{color:var(--violet)}
+@media(max-width:640px){nav .links a{margin-left:10px;font-size:13px}.logo{font-size:15px}}
+.hero{color:#fff;text-align:center;padding:72px 20px 64px;background:
+  radial-gradient(600px 300px at 85% 0%,rgba(253,230,138,.45),transparent 60%),
+  radial-gradient(500px 260px at 8% 100%,rgba(249,168,212,.35),transparent 60%),
+  linear-gradient(120deg,#1e1b4b,#6d28d9 45%,#db2777 78%,#f59e0b)}
+.hero h1{margin:0;font-size:clamp(34px,6vw,56px);letter-spacing:4px}
+.hero .sub{margin:14px auto 6px;font-size:clamp(15px,2.6vw,19px);opacity:.95;max-width:640px}
+.typing{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;color:#fde68a;min-height:24px;margin:14px 0 26px}
+.cursor{display:inline-block;width:8px;height:16px;background:#fde68a;vertical-align:-2px;margin-left:3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.btn{display:inline-block;padding:12px 26px;border-radius:999px;font-weight:700;font-size:15px;margin:0 6px 10px;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.solid{background:#fff;color:var(--violet)}
+.btn.ghost{border:1.5px solid rgba(255,255,255,.85);color:#fff}
+section{padding:56px 0 8px}
+.kicker{color:var(--pink);font-weight:800;font-size:13px;letter-spacing:2px}
+h2{margin:6px 0 8px;font-size:28px}
+.lead{color:var(--muted);margin:0 0 24px;max-width:720px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+.card .icon{font-size:28px}
+.card h3{margin:10px 0 6px;font-size:18px}
+.card p{margin:0;color:var(--muted);font-size:14.5px}
+.steps{margin:14px 0 0;padding-left:20px;color:var(--muted);font-size:14px}
+details{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:700;color:var(--violet);font-size:14.5px}
+.prompt{background:#17122b;color:#f3e8ff;border-radius:12px;padding:14px;font-size:13.5px;white-space:pre-wrap;word-break:break-word;margin:12px 0}
+.copy{background:linear-gradient(90deg,var(--violet),var(--pink));color:#fff;border:0;border-radius:999px;padding:8px 18px;font-weight:700;cursor:pointer;font-size:13.5px}
+.copy:active{transform:scale(.97)}
+.list{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.row{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:18px 22px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row b{font-size:16px}
+.row p{margin:3px 0 0;color:var(--muted);font-size:13.5px}
+.pill{flex:none;font-size:12px;font-weight:700;padding:4px 11px;border-radius:999px;background:#fdf2f8;color:var(--pink);border:1px solid #fbcfe8}
+.pill.green{background:#ecfdf5;color:#047857;border-color:#a7f3d0}
+.product{display:flex;flex-wrap:wrap;gap:22px;align-items:center;background:linear-gradient(120deg,#2e1065,#6d28d9 55%,#db2777);color:#fff;border-radius:24px;padding:34px;box-shadow:var(--shadow)}
+.product h3{margin:0 0 8px;font-size:24px}
+.product p{margin:0;opacity:.92;font-size:14.5px;max-width:560px}
+.product .price{margin-left:auto;text-align:center}
+.product .price b{font-size:42px;display:block;line-height:1.1}
+.product .price span{font-size:13px;opacity:.85}
+.product .btn{margin-top:14px}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.tool{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.tool b{font-size:16px}
+.tool p{margin:5px 0 0;color:var(--muted);font-size:13.5px}
+.about{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+@media(max-width:720px){.about{grid-template-columns:1fr}}
+.qr{text-align:center}
+.qr .box{border:2px dashed #fbcfe8;border-radius:16px;padding:26px 14px;color:var(--muted);font-size:14px;background:#fff}
+.qr .box b{color:var(--green);font-size:17px}
+footer{margin-top:64px;padding:34px 20px 44px;text-align:center;color:var(--muted);font-size:13.5px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <div class="logo">阿磊<span>遥遥领先</span></div>
+  <div class="links">
+    <a href="#workflows">工作流</a><a href="#articles">文章</a><a href="#product">产品</a><a href="#tools">工具</a><a href="#about">关于</a>
+  </div>
+</div></nav>
+
+<header class="hero">
+  <h1>阿磊遥遥领先</h1>
+  <p class="sub">阿磊的AI工具箱 · 陪普通职场人把 AI 用进日常工作</p>
+  <div class="typing"><span id="typed"></span><span class="cursor"></span></div>
+  <a class="btn solid" href="#workflows">看免费工作流</a>
+  <a class="btn ghost" href="#about">关注公众号</a>
+</header>
+
+<main class="wrap">
+
+<section id="workflows">
+  <div class="kicker">FREE WORKFLOWS</div>
+  <h2>免费工作流库</h2>
+  <p class="lead">不追热点，不堆概念。每个都是真实场景：给流程、给提示词、给避坑清单，照着做就能用。</p>
+  <div class="grid">
+
+    <article class="card">
+      <div class="icon">🎙️</div>
+      <h3>会议录音 → 待办清单</h3>
+      <p>会议开完没人跟进？把录音转成文字，3 步变成带负责人和截止时间的待办。</p>
+      <ol class="steps"><li>录音转文字（手机自带或任意转写工具）</li><li>把全文喂给 AI，套用下面的提示词</li><li>核对负责人和时间，发回群里确认</li></ol>
+      <details><summary>展开提示词，一键复制</summary>
+        <div class="prompt" id="p1">你是一名严谨的会议助理。下面是一段会议录音转写的全文，请帮我整理成待办清单：
+1. 只提取明确达成一致的行动项，讨论中未定的不要写成待办，单独列在「待确认」里；
+2. 每条待办包含：事项、负责人、截止时间（原文没提的写「未定」）；
+3. 用表格输出，最后附一段 100 字以内的会议结论。
+会议全文如下：
+【把转写全文粘贴在这里】</div>
+        <button class="copy" data-copy="p1">复制提示词</button>
+      </details>
+    </article>
+
+    <article class="card">
+      <div class="icon">🗂️</div>
+      <h3>工作记录 → 年终总结</h3>
+      <p>年终总结别硬编。把今年的工作记录喂给 AI，30 分钟出一版能交的。</p>
+      <ol class="steps"><li>盘点：先让 AI 从记录里提炼成果清单</li><li>成文：按「成果—方法—不足—计划」成稿</li><li>自查：逐句核对数字和事实，不许编</li></ol>
+      <details><summary>展开提示词，一键复制</summary>
+        <div class="prompt" id="p2">你是一名帮我写年终总结的助手。规则：只能使用我提供的工作记录里的事实和数字，没有的不要编造，缺失处标注「待补充」。
+第一步先盘点：把记录按项目归类，列出每项的成果、数据和我的具体贡献，先发给我确认，不要直接写成稿。
+我的工作记录如下：
+【把周报、项目记录、聊天要点粘贴在这里】</div>
+        <button class="copy" data-copy="p2">复制提示词</button>
+      </details>
+    </article>
+
+    <article class="card">
+      <div class="icon">🔀</div>
+      <h3>一个入口切多模型</h3>
+      <p>同一个任务，GLM、Kimi、Qwen 哪个更顺手？用模型网关在一个入口里切换对比，别再开一堆窗口。</p>
+      <ol class="steps"><li>选一个你每周都做的真实任务</li><li>同一段提示词，三个模型各跑一遍</li><li>按「能不能直接用」打分，留下主力</li></ol>
+      <details><summary>展开对比提示词</summary>
+        <div class="prompt" id="p3">请完成下面的任务，要求：先给结论，再给理由；不确定的地方明确标注；总长度控制在 500 字以内。
+任务：【写下你的真实任务，比如：把这段周报改成给领导看的汇报版】
+素材：【粘贴原文】</div>
+        <button class="copy" data-copy="p3">复制提示词</button>
+      </details>
+    </article>
+
+  </div>
+</section>
+
+<section id="articles">
+  <div class="kicker">ARTICLES</div>
+  <h2>文章归档</h2>
+  <p class="lead">公众号「阿磊的AI工具箱」每篇文章都会同步到这里，方便搜索和收藏。更新节奏：每周二、四、日 20:30。</p>
+  <div class="list">
+    <div class="row"><div><b>年终总结别硬编：把今年的工作记录喂给 AI</b><p>盘点、成文、自查 3 段提示词，30 分钟出一版能交的</p></div><span class="pill">跨年篇</span></div>
+    <div class="row"><div><b>会议开完没人跟进？把录音转文字变成待办清单</b><p>只需 3 步，附可直接复制的提示词</p></div><span class="pill">办公提效</span></div>
+    <div class="row"><div><b>一个入口切换 GLM / Kimi / Qwen</b><p>多模型网关实测：哪个更适合你的日常任务</p></div><span class="pill green">工具实测</span></div>
+  </div>
+</section>
+
+<section id="product">
+  <div class="kicker">PRODUCT</div>
+  <h2>把工作流打包带走</h2>
+  <p class="lead">免费内容解决单个问题，付费包解决一整类问题。</p>
+  <div class="product">
+    <div>
+      <h3>《AI工具箱实战工作流包》</h3>
+      <p>12 个可直接套用的工作流（写作 4 · 办公 4 · 编程 4），51 页手册方便手机阅读，Markdown 原文件方便复制提示词。每个工作流都包含：适用场景、完整步骤、提示词模板、避坑清单。</p>
+      <a class="btn solid" href="#about">即将上架 · 关注公众号获取</a>
+    </div>
+    <div class="price"><span>首发价</span><b>¥29.9</b><span>一次购买，长期更新</span></div>
+  </div>
+</section>
+
+<section id="tools">
+  <div class="kicker">TOOLS</div>
+  <h2>我实测过的工具</h2>
+  <p class="lead">只推荐自己真用过的，一句话说清适合谁。持续更新中。</p>
+  <div class="tools">
+    <div class="tool"><b>多模型网关</b><p>一个入口切换 GLM / Kimi / Qwen，适合想对比模型效果的人。</p></div>
+    <div class="tool"><b>会议转写工具</b><p>录音转文字是会议待办工作流的第一步，手机自带功能就够用。</p></div>
+    <div class="tool"><b>长文本 AI 助手</b><p>喂工作记录写总结、读长文档，先看上下文长度和中文表达。</p></div>
+    <div class="tool"><b>提示词模板库</b><p>别收藏一百条提示词，留十条自己改顺手的，存在固定位置随取随用。</p></div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="kicker">ABOUT</div>
+  <h2>关于阿磊</h2>
+  <div class="about">
+    <div class="card">
+      <p style="color:var(--ink);font-size:15.5px">你好，我是阿磊 👋</p>
+      <p>我运营公众号「阿磊的AI工具箱」，陪普通职场人把 AI 用进日常工作。这里不追热点、不堆概念：每篇解决一个真实任务，给流程、给提示词、给避坑清单，照着做就能用。</p>
+      <p style="margin-top:12px">更新节奏：公众号每周二、四、日 20:30 更新，网站同步归档。合作与交流，欢迎在公众号后台留言。</p>
+      <p style="margin-top:12px">🐙 GitHub：<a href="https://github.com/0xAlei" target="_blank" rel="noopener">@0xAlei</a></p>
+    </div>
+    <div class="card qr">
+      <div class="box">
+        <b>微信公众号</b><br><br>
+        微信搜索<br><span style="font-size:20px;font-weight:800;color:var(--ink)">阿磊的AI工具箱</span><br><br>
+        每周三篇实战工作流<br>不错过更新
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  阿磊遥遥领先 · 阿磊的AI工具箱 — 把 AI 用进日常工作<br>
+  <span>© 2026 0xAlei · 本站内容为个人经验分享，工具效果请以实际使用为准</span>
+</footer>
+
+<script>
+// 打字机动画
+(function(){
+  var lines=["阿磊的AI工具箱主理人","陪普通职场人把 AI 用进日常工作","每周更新实战工作流","给流程 · 给提示词 · 给避坑清单"];
+  var el=document.getElementById('typed'),li=0,ci=0,del=false;
+  function tick(){
+    var line=lines[li];
+    el.textContent=line.slice(0,ci);
+    if(!del){ ci++; if(ci>line.length){del=true;return setTimeout(tick,1600);} }
+    else{ ci--; if(ci===0){del=false;li=(li+1)%lines.length;} }
+    setTimeout(tick,del?36:88);
+  }
+  tick();
+})();
+// 复制提示词
+document.querySelectorAll('[data-copy]').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var text=document.getElementById(btn.getAttribute('data-copy')).textContent;
+    function done(){btn.textContent='已复制 ✓';setTimeout(function(){btn.textContent='复制提示词';},1800);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done);}
+    else{var ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();done();}
+  });
+});
+</script>
+</body>
+</html>
