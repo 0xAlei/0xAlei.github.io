@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>人情礼金记账 · 阿磊的AI工具箱</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#fffaf5;color:#1f2430}
+.hero{background:linear-gradient(120deg,#1e1b4b,#6d28d9 50%,#db2777);color:#fff;padding:36px 20px 28px;text-align:center}
+.hero h1{margin:0;font-size:30px;letter-spacing:2px}.hero p{opacity:.92;margin:8px 0 0}
+.stats{display:flex;justify-content:space-around;max-width:560px;margin:24px auto 0}
+.stats div{display:flex;flex-direction:column;font-size:13px;opacity:.95}.stats b{font-size:26px;opacity:1}
+.wrap{max-width:640px;margin:0 auto;padding:16px}
+.card{background:#fff;border:1px solid #f0e2d8;border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 4px 16px rgba(109,40,217,.08)}
+.card h2{margin:0 0 12px;font-size:18px}
+.seg{display:flex;background:#fdf2f8;border-radius:999px;padding:4px;margin-bottom:14px}
+.seg button{flex:1;border:0;background:transparent;padding:11px;border-radius:999px;font-weight:700;color:#5b6472;cursor:pointer;font-size:16px}
+.seg .on-in{background:#059669;color:#fff}.seg .on-out{background:#db2777;color:#fff}
+label{font-weight:700;display:block;margin:14px 0 6px}
+input,select{width:100%;border:2px solid #f0e2d8;border-radius:12px;padding:12px;font-size:16px;background:#fffdfb}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.tag{border:2px solid #e9d5ff;color:#6d28d9;border-radius:999px;padding:5px 14px;cursor:pointer;font-size:14px;background:#fff}
+.tag.on{background:#6d28d9;color:#fff}
+.save{width:100%;margin-top:20px;border:0;border-radius:999px;padding:14px;font-size:17px;font-weight:800;color:#fff;background:linear-gradient(90deg,#6d28d9,#db2777);cursor:pointer}
+.row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #f0e2d8}
+.row:last-child{border-bottom:0}.muted{color:#5b6472;font-size:13px}
+.in{color:#059669;font-weight:800}.out{color:#db2777;font-weight:800}.owe{color:#d97706;font-weight:800}
+.del{border:0;background:none;color:#c4b5fd;cursor:pointer;font-size:15px;margin-left:8px}
+.empty{text-align:center;color:#5b6472;padding:18px 0}
+.note{text-align:center;color:#5b6472;font-size:13px;padding:6px 16px 30px}
+a{color:#6d28d9}
+</style></head><body>
+<div class="hero"><h1>🧧 人情礼金记账</h1><p>记清谁给了多少、还欠谁的（演示版）</p>
+<div class="stats"><div><b id="yearIn">¥0</b>今年收礼</div><div><b id="yearOut">¥0</b>今年送礼</div><div><b id="pending">0</b>待回礼人数</div></div></div>
+<div class="wrap">
+<div class="card"><h2>记一笔</h2>
+<div class="seg"><button id="btnIn" class="on-in" onclick="setDir('in')">收礼</button><button id="btnOut" onclick="setDir('out')">送礼</button></div>
+<label>对方姓名</label><input id="person" placeholder="比如：张三">
+<label>关系</label><div class="tags" id="relations"></div>
+<label>金额（元）</label><input id="amount" type="number" inputmode="decimal" placeholder="600">
+<div class="tags" id="quick"></div>
+<label>事由</label><div class="tags" id="events"></div>
+<label>日期</label><input id="date" type="date">
+<label>备注（可选）</label><input id="note" placeholder="比如：微信红包 / 现金">
+<button class="save" onclick="save()">保存</button></div>
+<div class="card"><h2>待回礼提醒</h2><div id="pendingList"><div class="empty">还没有待回礼的</div></div></div>
+<div class="card"><h2>按人账本</h2><div id="ledger"><div class="empty">还没有记录</div></div></div>
+<div class="card"><h2>最近记录</h2><div id="records"><div class="empty">还没有记录，上面记一笔试试</div></div></div>
+</div>
+<p class="note">演示版数据只存在你自己的浏览器里，不上传。<br>正式版是微信小程序 + Go 后端 + PostgreSQL，正在开发中 · <a href="tools.html">回在线工具箱</a></p>
+<script>
+var KEY='alei-renqing-records',dir='in',relation='',eventType='婚礼';
+var REL=['亲戚','朋友','同事','同学','邻居','其他'],EV=['婚礼','满月','乔迁','寿宴','过年','丧事','其他'],QUICK=[200,400,600,800,1000,2000];
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}}
+function store(l){localStorage.setItem(KEY,JSON.stringify(l))}
+function tags(id,items,cur,fn){document.getElementById(id).innerHTML=items.map(function(v){return '<button class="tag'+(v===cur?' on':'')+'" onclick="'+fn+'(\''+v+'\')">'+v+'</button>'}).join('')}
+function setDir(d){dir=d;document.getElementById('btnIn').className=d==='in'?'on-in':'';document.getElementById('btnOut').className=d==='out'?'on-out':''}
+function setRel(v){relation=v;renderTags()}function setEv(v){eventType=v;renderTags()}
+function setAmt(v){document.getElementById('amount').value=v}
+function renderTags(){tags('relations',REL,relation,'setRel');tags('events',EV,eventType,'setEv');
+document.getElementById('quick').innerHTML=QUICK.map(function(v){return '<button class="tag" onclick="setAmt('+v+')">¥'+v+'</button>'}).join('')}
+function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function save(){var p=document.getElementById('person').value.trim(),a=parseFloat(document.getElementById('amount').value);
+if(!p)return alert('请填对方姓名');if(!a||a<=0)return alert('请填金额');
+var l=load();l.push({id:Date.now(),person:p,relation:relation,direction:dir,amount_cents:Math.round(a*100),event:eventType,date:document.getElementById('date').value,note:document.getElementById('note').value.trim()});
+store(l);document.getElementById('person').value='';document.getElementById('amount').value='';document.getElementById('note').value='';render()}
+function del(id){if(confirm('删除这条记录？')){store(load().filter(function(r){return r.id!==id}));render()}}
+function render(){var l=load().sort(function(a,b){return b.date.localeCompare(a.date)||b.id-a.id});
+var year=String(new Date().getFullYear()),yi=0,yo=0,by={};
+l.forEach(function(r){if(!by[r.person])by[r.person]={person:r.person,relation:r.relation,i:0,o:0,n:0};var p=by[r.person];p.n++;
+if(r.direction==='in'){p.i+=r.amount_cents;if(r.date.indexOf(year)===0)yi+=r.amount_cents}else{p.o+=r.amount_cents;if(r.date.indexOf(year)===0)yo+=r.amount_cents}});
+var persons=Object.values(by).map(function(p){p.net=p.i-p.o;return p}).sort(function(a,b){return b.net-a.net});
+var pend=persons.filter(function(p){return p.net>0});
+document.getElementById('yearIn').textContent='¥'+(yi/100);document.getElementById('yearOut').textContent='¥'+(yo/100);
+document.getElementById('pending').textContent=pend.length;
+document.getElementById('pendingList').innerHTML=pend.length?pend.map(function(p){return '<div class="row"><span>'+esc(p.person)+(p.relation?' <span class="muted">('+esc(p.relation)+')</span>':'')+'</span><span class="owe">欠回礼 ¥'+(p.net/100)+'</span></div>'}).join(''):'<div class="empty">还没有待回礼的</div>';
+document.getElementById('ledger').innerHTML=persons.length?persons.map(function(p){var t=p.net===0?'两清':(p.net>0?'欠回礼 ¥':'他欠我 ¥')+Math.abs(p.net/100);
+return '<div class="row"><span><b>'+esc(p.person)+'</b>'+(p.relation?' <span class="muted">('+esc(p.relation)+')</span>':'')+'<br><span class="muted">收 ¥'+(p.i/100)+' · 送 ¥'+(p.o/100)+' · '+p.n+' 笔</span></span><span class="'+(p.net>0?'owe':'in')+'">'+t+'</span></div>'}).join(''):'<div class="empty">还没有记录</div>';
+document.getElementById('records').innerHTML=l.length?l.slice(0,20).map(function(r){return '<div class="row"><span>'+esc(r.person)+' · '+esc(r.event||'人情往来')+'<br><span class="muted">'+esc(r.date)+(r.note?' · '+esc(r.note):'')+'</span></span><span class="'+r.direction+'">'+(r.direction==='in'?'+':'-')+'¥'+(r.amount_cents/100)+'</span><button class="del" onclick="del('+r.id+')">✕</button></div>'}).join(''):'<div class="empty">还没有记录，上面记一笔试试</div>'}
+document.getElementById('date').value=new Date().toISOString().slice(0,10);
+renderTags();render();
+</script></body></html>
