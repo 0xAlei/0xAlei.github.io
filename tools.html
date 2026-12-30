@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>在线工具箱 · 阿磊遥遥领先</title>
+<meta name="description" content="阿磊的在线小工具：提示词生成器、文本脱敏、去空行、字数统计。纯浏览器运行，不上传你的内容。">
+<style>
+:root{--ink:#1f2430;--muted:#5b6472;--bg:#fffaf5;--card:#fff;--line:#f0e2d8;--violet:#6d28d9;--pink:#db2777;--radius:18px;--shadow:0 10px 30px rgba(109,40,217,.10)}
+*{box-sizing:border-box}
+body{margin:0;font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.65}
+a{color:var(--violet);text-decoration:none}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px}
+nav{position:sticky;top:0;z-index:10;background:rgba(255,250,245,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;max-width:1020px}
+.logo{font-weight:800;font-size:18px;color:var(--ink)}
+.logo span{background:linear-gradient(90deg,var(--violet),var(--pink),#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent}
+nav .links a{margin-left:16px;color:var(--muted);font-size:14.5px;font-weight:600}
+.hero{color:#fff;text-align:center;padding:52px 20px 44px;background:radial-gradient(600px 300px at 85% 0%,rgba(253,230,138,.45),transparent 60%),linear-gradient(120deg,#1e1b4b,#6d28d9 45%,#db2777 78%,#f59e0b)}
+.hero h1{margin:0;font-size:clamp(28px,5vw,42px);letter-spacing:2px}
+.hero p{margin:12px auto 0;opacity:.95;max-width:620px;font-size:15px}
+section{padding:44px 0 4px}
+.kicker{color:var(--pink);font-weight:800;font-size:13px;letter-spacing:2px}
+h2{margin:6px 0 8px;font-size:26px}
+.lead{color:var(--muted);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+label{display:block;font-weight:700;font-size:14px;margin:16px 0 6px}
+label:first-child{margin-top:0}
+select,input,textarea{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:14.5px;background:#fffdfb;color:var(--ink)}
+textarea{min-height:120px;resize:vertical}
+textarea:focus,select:focus,input:focus{outline:2px solid #e9d5ff;border-color:var(--violet)}
+.btn{display:inline-block;background:linear-gradient(90deg,var(--violet),var(--pink));color:#fff;border:0;border-radius:999px;padding:10px 22px;font-weight:700;cursor:pointer;font-size:14.5px;margin:14px 8px 0 0}
+.btn.plain{background:#fff;color:var(--violet);border:1.5px solid #e9d5ff}
+.btn:active{transform:scale(.97)}
+.out{background:#17122b;color:#f3e8ff;border-radius:12px;padding:16px;font-size:14px;white-space:pre-wrap;word-break:break-word;margin-top:16px;display:none}
+.stats{color:var(--muted);font-size:13.5px;margin-top:10px}
+footer{margin-top:56px;padding:32px 20px 42px;text-align:center;color:var(--muted);font-size:13.5px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="index.html">阿磊<span>遥遥领先</span></a>
+  <div class="links"><a href="index.html#workflows">工作流</a><a href="index.html#articles">文章</a><a href="index.html#projects">项目</a><a href="tools.html">在线工具</a><a href="index.html#about">关于</a></div>
+</div></nav>
+
+<header class="hero">
+  <h1>🧰 在线工具箱</h1>
+  <p>我自己在用的小工具，放在这里大家一起用。纯浏览器运行，你粘贴的内容不会上传到任何服务器。</p>
+</header>
+
+<main class="wrap">
+
+<section>
+  <div class="kicker">PROMPT BUILDER</div>
+  <h2>提示词生成器</h2>
+  <p class="lead">选场景、填内容，生成一段可以直接粘贴给 AI 的提示词。不会写提示词的人也能一次用对。</p>
+  <div class="card">
+    <label for="scene">选择场景</label>
+    <select id="scene">
+      <option value="meeting">会议记录 → 待办清单</option>
+      <option value="weekly">工作流水账 → 周报</option>
+      <option value="summary">工作记录 → 年终总结</option>
+      <option value="polish">改稿去空话</option>
+    </select>
+    <label for="material">把你的素材粘贴进来</label>
+    <textarea id="material" placeholder="比如会议转写全文、这周干了什么的流水账、要改的原文……"></textarea>
+    <label for="extra">补充要求（可选）</label>
+    <input id="extra" placeholder="比如：语气正式一点 / 控制在 300 字以内 / 给领导看的">
+    <button class="btn" id="gen">生成提示词</button>
+    <button class="btn plain" id="copyGen" style="display:none">复制提示词</button>
+    <div class="out" id="genOut"></div>
+  </div>
+</section>
+
+<section>
+  <div class="kicker">TEXT TOOLS</div>
+  <h2>文本小工具</h2>
+  <p class="lead">发给 AI 或发到群里之前，先把手机号、身份证、邮箱打码；复制来的文字一键清理干净。</p>
+  <div class="card">
+    <label for="text">粘贴文本</label>
+    <textarea id="text" placeholder="把要处理的文本粘贴到这里……"></textarea>
+    <div class="stats" id="stats">字数 0 · 行数 0</div>
+    <button class="btn" data-op="mask">敏感信息脱敏</button>
+    <button class="btn plain" data-op="blank">去除空行</button>
+    <button class="btn plain" data-op="md">去除 Markdown 符号</button>
+    <button class="btn plain" id="copyText">复制结果</button>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  阿磊遥遥领先 · 阿磊的AI工具箱 — 把 AI 用进日常工作<br>
+  <span>© 2026 0xAlei · <a href="index.html">回到首页</a></span>
+</footer>
+
+<script>
+var TEMPLATES={
+meeting:"你是一名严谨的会议助理。下面是一段会议记录，请整理成待办清单：\n1. 只提取明确达成一致的行动项，未定的单独列在「待确认」里；\n2. 每条待办包含：事项、负责人、截止时间（没提的写「未定」）；\n3. 用表格输出，最后附一段 100 字以内的会议结论。",
+weekly:"你是一名帮我写周报的助手。下面是我这周的工作流水账，请整理成周报：\n1. 按「本周完成 / 进行中 / 下周计划 / 需要支持」四部分组织；\n2. 每条写清做了什么、结果是什么，有数据的带上数据；\n3. 不要编造我没写的内容，缺失处标注「待补充」；\n4. 语言简洁，像给直属领导看的。",
+summary:"你是一名帮我写年终总结的助手。规则：只能使用我提供的工作记录里的事实和数字，没有的不要编造，缺失处标注「待补充」。\n第一步先盘点：把记录按项目归类，列出每项的成果、数据和我的具体贡献，先发给我确认，不要直接写成稿。",
+polish:"你是一名严格的编辑。下面这段文字请帮我改稿：\n1. 删掉空话、套话和重复表达，保留全部事实和数字；\n2. 长句拆短，一句只说一件事；\n3. 改完后用一句话说明你主要改了什么。"
+};
+var genOut=document.getElementById('genOut'),copyGen=document.getElementById('copyGen');
+document.getElementById('gen').addEventListener('click',function(){
+  var scene=document.getElementById('scene').value;
+  var material=document.getElementById('material').value.trim()||"【把素材粘贴在这里】";
+  var extra=document.getElementById('extra').value.trim();
+  var text=TEMPLATES[scene]+"\n\n素材如下：\n"+material;
+  if(extra) text+="\n\n补充要求："+extra;
+  genOut.textContent=text; genOut.style.display='block'; copyGen.style.display='inline-block';
+});
+function copyText(t,btn){
+  function done(){var o=btn.textContent;btn.textContent='已复制 ✓';setTimeout(function(){btn.textContent=o;},1800);}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done);}
+  else{var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();done();}
+}
+copyGen.addEventListener('click',function(){copyText(genOut.textContent,copyGen);});
+
+var textEl=document.getElementById('text'),stats=document.getElementById('stats');
+function updateStats(){
+  var t=textEl.value;
+  stats.textContent='字数 '+t.replace(/\s/g,'').length+' · 行数 '+(t?t.split('\n').length:0);
+}
+textEl.addEventListener('input',updateStats);
+var OPS={
+  mask:function(t){
+    return t
+      .replace(/\b1[3-9]\d{9}\b/g,function(m){return m.slice(0,3)+'****'+m.slice(7);})
+      .replace(/\b\d{17}[\dXx]\b/g,function(m){return m.slice(0,4)+'**********'+m.slice(14);})
+      .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g,function(m){var p=m.split('@');return p[0].slice(0,2)+'***@'+p[1];});
+  },
+  blank:function(t){return t.split('\n').filter(function(l){return l.trim();}).join('\n');},
+  md:function(t){
+    return t.replace(/^#{1,6}\s+/gm,'').replace(/\*\*([^*]+)\*\*/g,'$1').replace(/\*([^*]+)\*/g,'$1')
+      .replace(/`([^`]+)`/g,'$1').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/^>\s?/gm,'').replace(/^[-*]\s+/gm,'· ');
+  }
+};
+document.querySelectorAll('[data-op]').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    textEl.value=OPS[btn.getAttribute('data-op')](textEl.value); updateStats();
+  });
+});
+document.getElementById('copyText').addEventListener('click',function(){copyText(textEl.value,this);});
+</script>
+</body>
+</html>
